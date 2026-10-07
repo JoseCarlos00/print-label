@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookImage, PanelRight, RotateCw } from 'lucide-react';
 
@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { TopBar } from '@/components/TopBar';
 import { Toolbar } from '@/components/Toolbar';
 import { Canvas } from '@/components/editor/Canvas';
-import { EditorPanelTabs, type PanelTab } from '@/components/editor/EditorPanelTabs';
+import { EditorPanelTabs } from '@/components/editor/EditorPanelTabs';
 import { FloatingActionBar } from '@/components/editor/FloatingActionBar';
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 
@@ -28,25 +28,21 @@ export function EditorRoute() {
 
 function EditorPage() {
 	const { id } = useParams<{ id: string }>();
-	const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
-	const [mobilePanelTab, setMobilePanelTab] = useState<PanelTab>('templates');
-	const matches = useMediaQuery('(min-width: 64rem)');
-
 	const navigate = useNavigate();
+	const matches = useMediaQuery('(min-width: 64rem)');
 
 	const { profiles, loading: loadingProfiles, error: profilesError, reload: reloadProfiles } = usePrinterProfiles();
 	const { template, error: templateError, errorStatus: templateErrorStatus, reload: reloadTemplate } = useTemplate(id);
 
 	const profile = useEditorStore((s) => s.profile);
 	const templateId = useEditorStore((s) => s.templateId);
-	const selectedElementId = useEditorStore((s) => s.selectedElementId);
+	const mobilePanelOpen = useEditorStore((s) => s.mobilePanelOpen);
+	const mobilePanelTab = useEditorStore((s) => s.mobilePanelTab);
 	const setProfile = useEditorStore((s) => s.setProfile);
+	const setMobilePanelOpen = useEditorStore((s) => s.setMobilePanelOpen);
+	const setMobilePanelTab = useEditorStore((s) => s.setMobilePanelTab);
 	const loadTemplate = useEditorStore((s) => s.loadTemplate);
 	const newDocument = useEditorStore((s) => s.newDocument);
-
-	useEffect(() => {
-		setMobilePanelTab(selectedElementId ? 'panel' : 'templates');
-	}, [selectedElementId]);
 
 	// Si cambia el :id (o pasamos de una plantilla a "nueva"), reseteamos
 	// el store antes de que los efectos de abajo vuelvan a poblarlo.

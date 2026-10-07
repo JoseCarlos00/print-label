@@ -20,6 +20,10 @@ type EditorStoreWithTemporal = UseBoundStore<StoreApi<EditorStore>> & {
 	temporal: StoreApi<TemporalState<HistorySlice>>;
 };
 
+function supportsContentFocus(element: LabelElement) {
+	return element.type === 'text' || element.type === 'barcode' || element.type === 'qr';
+}
+
 /*
  *  Canvas.tsx — solo re-renderiza si cambian elements o selectedElementId
  *  const elements = useEditorStore((s) => s.elements);
@@ -45,7 +49,10 @@ const initialState: EditorState = {
 	profile: null,
 	elements: [],
 	selectedElementId: null,
+	mobilePanelOpen: false,
+	mobilePanelTab: 'templates',
 	focusContentRequest: 0,
+	focusContentElementId: null,
 	clipboardElement: null,
 	isDirty: false,
 };
@@ -69,7 +76,10 @@ export const useEditorStore = create<EditorStore>()(
 				set((state) => ({
 					elements: [...state.elements, element],
 					selectedElementId: element.id,
-					focusContentRequest: state.focusContentRequest + 1,
+					mobilePanelOpen: true,
+					mobilePanelTab: 'panel',
+					focusContentRequest: state.focusContentRequest + (supportsContentFocus(element) ? 1 : 0),
+					focusContentElementId: supportsContentFocus(element) ? element.id : null,
 				}));
 			},
 
@@ -79,7 +89,9 @@ export const useEditorStore = create<EditorStore>()(
 				set((state) => ({
 					elements: [...state.elements, element],
 					selectedElementId: element.id,
-					focusContentRequest: state.focusContentRequest + 1,
+					mobilePanelOpen: true,
+					mobilePanelTab: 'panel',
+					focusContentElementId: null,
 				}));
 			},
 
@@ -89,7 +101,9 @@ export const useEditorStore = create<EditorStore>()(
 				set((state) => ({
 					elements: [...state.elements, element],
 					selectedElementId: element.id,
-					focusContentRequest: state.focusContentRequest + 1,
+					mobilePanelOpen: true,
+					mobilePanelTab: 'panel',
+					focusContentElementId: null,
 				}));
 			},
 
@@ -99,10 +113,16 @@ export const useEditorStore = create<EditorStore>()(
 				})),
 
 			removeElement: (id) =>
-				set((state) => ({
-					elements: state.elements.filter((el) => el.id !== id),
-					selectedElementId: state.selectedElementId === id ? null : state.selectedElementId,
-				})),
+				set((state) => {
+					const isSelected = state.selectedElementId === id;
+					return {
+						elements: state.elements.filter((el) => el.id !== id),
+						selectedElementId: isSelected ? null : state.selectedElementId,
+						mobilePanelTab: isSelected ? 'templates' : state.mobilePanelTab,
+						focusContentElementId:
+							state.focusContentElementId === id ? null : state.focusContentElementId,
+					};
+				}),
 
 			duplicateElement: (id) => {
 				const original = get().elements.find((el) => el.id === id);
@@ -118,7 +138,10 @@ export const useEditorStore = create<EditorStore>()(
 				set((state) => ({
 					elements: [...state.elements, copy],
 					selectedElementId: copy.id,
-					focusContentRequest: state.focusContentRequest + 1,
+					mobilePanelOpen: true,
+					mobilePanelTab: 'panel',
+					focusContentRequest: state.focusContentRequest + (supportsContentFocus(copy) ? 1 : 0),
+					focusContentElementId: supportsContentFocus(copy) ? copy.id : null,
 				}));
 			},
 
@@ -139,9 +162,21 @@ export const useEditorStore = create<EditorStore>()(
 				set({
 					elements: [],
 					selectedElementId: null,
+					mobilePanelTab: 'templates',
+					focusContentElementId: null,
 				}),
 
-			selectElement: (id) => set({ selectedElementId: id }),
+			selectElement: (id) =>
+				set((state) => ({
+					selectedElementId: id,
+					mobilePanelTab: id ? 'panel' : 'templates',
+					focusContentElementId:
+						state.focusContentElementId === id ? state.focusContentElementId : null,
+				})),
+
+			setMobilePanelOpen: (mobilePanelOpen) => set({ mobilePanelOpen }),
+
+			setMobilePanelTab: (mobilePanelTab) => set({ mobilePanelTab }),
 
 			setTemplateMeta: (meta) => set(meta),
 
@@ -153,6 +188,9 @@ export const useEditorStore = create<EditorStore>()(
 					loadedTemplateState: template.state,
 					elements: template.elements,
 					selectedElementId: null,
+					mobilePanelOpen: false,
+					mobilePanelTab: 'templates',
+					focusContentElementId: null,
 				}),
 
 			newDocument: () =>
@@ -163,17 +201,31 @@ export const useEditorStore = create<EditorStore>()(
 					loadedTemplateState: null,
 					elements: [],
 					selectedElementId: null,
+					mobilePanelOpen: false,
+					mobilePanelTab: 'templates',
 					focusContentRequest: state.focusContentRequest + 1,
+					focusContentElementId: null,
 					isDirty: false,
 				})),
 
 			resetEditor: () => set(initialState),
 
-			requestContentFocus: () => {
+			requestContentFocus: (elementId) => {
+				const element = get().elements.find((el) => el.id === elementId);
+				if (!element || !supportsContentFocus(element)) return;
+
 				set((state) => ({
 					focusContentRequest: state.focusContentRequest + 1,
+					focusContentElementId: elementId,
 				}));
 			},
+
+			consumeContentFocus: (elementId) =>
+				set((state) =>
+					state.focusContentElementId === elementId && state.selectedElementId === elementId
+						? { focusContentElementId: null }
+						: {},
+				),
 
 			copyElement: (id) => {
 				const element = get().elements.find((el) => el.id === id);
@@ -196,7 +248,10 @@ export const useEditorStore = create<EditorStore>()(
 				set((state) => ({
 					elements: [...state.elements, element],
 					selectedElementId: element.id,
-					focusContentRequest: state.focusContentRequest + 1,
+					mobilePanelOpen: true,
+					mobilePanelTab: 'panel',
+					focusContentRequest: state.focusContentRequest + (supportsContentFocus(element) ? 1 : 0),
+					focusContentElementId: supportsContentFocus(element) ? element.id : null,
 				}));
 			},
 

@@ -29,19 +29,23 @@ export function PropertiesPanel() {
 	const element = useEditorStore((s) => s.elements.find((el) => el.id === s.selectedElementId));
 	const updateElement = useEditorStore((s) => s.updateElement);
 	const focusContentRequest = useEditorStore((s) => s.focusContentRequest);
+	const focusContentElementId = useEditorStore((s) => s.focusContentElementId);
+	const consumeContentFocus = useEditorStore((s) => s.consumeContentFocus);
 
 	const contentRef = useRef<HTMLTextAreaElement>(null);
-	const previousFocusRequest = useRef(focusContentRequest);
 
 	const positionDisabled = Boolean(element?.positionLocked);
 
 	useEffect(() => {
-		if (previousFocusRequest.current === focusContentRequest) return;
+		if (!focusContentElementId || focusContentElementId !== selectedElementId) return;
 
-		previousFocusRequest.current = focusContentRequest;
-		contentRef.current?.focus();
-		contentRef.current?.select();
-	}, [focusContentRequest]);
+		const contentInput = contentRef.current;
+		if (!contentInput) return;
+
+		contentInput.focus();
+		contentInput.select();
+		consumeContentFocus(focusContentElementId);
+	}, [focusContentRequest, focusContentElementId, selectedElementId, consumeContentFocus]);
 
 	if (!selectedElementId || !element) {
 		return (

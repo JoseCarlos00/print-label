@@ -3,6 +3,7 @@ import { BringToFront, SendToBack, RotateCw, Copy, Trash } from 'lucide-react';
 import type { LabelElement } from 'shared';
 import { useEditorStore } from '@/store/useEditorStore';
 import { beginHistoryTransaction, commitHistoryTransaction } from '@/store/history';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { mmToPx, pxToMm } from '@/utils/scale';
 import { cn } from "@/lib/utils";
 
@@ -61,6 +62,7 @@ export function CanvasElement({
 	const requestContentFocus = useEditorStore((s) => s.requestContentFocus);
 	const bringToFront = useEditorStore((s) => s.bringToFront);
 	const sendToBack = useEditorStore((s) => s.sendToBack);
+	const isDesktop = useMediaQuery('(min-width: 64rem)');
 
 	const actions: Actions = {
 		rotateElement,
@@ -122,13 +124,15 @@ export function CanvasElement({
 		onRequestOpenPropertiesPanel();
 	};
 
-	const handleDoubleClick = (e: PointerEvent<HTMLDivElement>) => {
+	const handleDoubleClick = (e: MouseEvent<HTMLDivElement>) => {
+		if (!isDesktop) return;
+
 		e.stopPropagation();
 
 		if ((e.target as HTMLElement).closest('[data-element-toolbar]')) return;
 
 		selectElement(element.id);
-		requestContentFocus();
+		requestContentFocus(element.id);
 	};
 
 	// offsetWidth/offsetHeight ignoran `transform`, así que dan el tamaño

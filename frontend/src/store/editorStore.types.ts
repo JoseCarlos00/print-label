@@ -8,6 +8,7 @@ export type ElementType =
 	
 export type ElementPatch = Partial<TextElement> | Partial<BarcodeElement> | Partial<QrElement>;
 
+export type EditorPanelTab = 'panel' | 'templates';
 
 export interface EditorState {
 	/** null = etiqueta nueva, no viene de ninguna plantilla existente */
@@ -21,8 +22,11 @@ export interface EditorState {
 	profile: PrinterProfile | null;
 	elements: LabelElement[];
 	selectedElementId: string | null;
+	mobilePanelOpen: boolean;
+	mobilePanelTab: EditorPanelTab;
 
 	focusContentRequest: number; // Solicita focus en el input content
+	focusContentElementId: string | null;
 
 	clipboardElement: LabelElement | null;
 
@@ -41,6 +45,8 @@ export interface EditorActions {
 	rotateElement: (id: string) => void;
 	clearElements: () => void;
 	selectElement: (id: string | null) => void;
+	setMobilePanelOpen: (open: boolean) => void;
+	setMobilePanelTab: (tab: EditorPanelTab) => void;
 	setTemplateMeta: (
 		meta: Partial<
 			Pick<EditorState, 'templateId' | 'templateName' | 'isPublic' | 'loadedTemplateState'>
@@ -49,7 +55,8 @@ export interface EditorActions {
 	loadTemplate: (template: Template) => void;
 	newDocument: () => void;
 	resetEditor: () => void;
-	requestContentFocus: () => void;
+	requestContentFocus: (elementId: string) => void;
+	consumeContentFocus: (elementId: string) => void;
 	copyElement: (id: string) => void;
 	pasteElement: () => void;
 	bringToFront: (id: string) => void;
