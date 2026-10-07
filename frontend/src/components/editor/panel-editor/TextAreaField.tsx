@@ -129,6 +129,7 @@ export function TextAreaField({
 				maxLength={maxLength}
 				disabled={disabled}
 				onChange={(e) => handleChange(e.target.value)}
+				onClick={(e) => e.currentTarget.select()}
 				onFocus={handleFocus}
 				onBlur={handleBlur}
 				className='mt-1 w-full rounded-md border border-app-border bg-app-surface p-1 text-app-text'
