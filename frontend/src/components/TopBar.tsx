@@ -113,7 +113,7 @@ export function TopBar({ profiles, profilesLoading, profilesError, onRetryProfil
 
 	return (
 		<header className='flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-app-border p-2'>
-			<div className='flex min-w-0 items-center gap-3'>
+			<div className='flex min-w-0 items-center gap-3 justify-between sm:justify-normal w-full sm:w-auto'>
 				<LogoMenu onNewDocument={handleNewDocument} />
 
 				<DocumentChip
@@ -123,7 +123,7 @@ export function TopBar({ profiles, profilesLoading, profilesError, onRetryProfil
 				/>
 			</div>
 
-			<div className='flex items-center gap-2'>
+			<div className='flex items-center gap-2 justify-between sm:justify-normal w-full sm:w-auto'>
 				{profilesError ? (
 					<div className='flex items-center gap-2'>
 						<p className='text-xs text-red-400'>{profilesError}</p>
@@ -146,28 +146,30 @@ export function TopBar({ profiles, profilesLoading, profilesError, onRetryProfil
 					/>
 				)}
 
-				<Button
-					type='button'
-					onClick={handlePrint}
-					disabled={printState === 'printing' || !canEdit}
-					title='Imprimir (Ctrl+P)'
-				>
-					<Printer />
-					<span className='hidden sm:inline'>{printState === 'printing' ? 'Imprimiendo...' : 'Imprimir'}</span>
-				</Button>
+				<div className='flex items-center gap-2'>
+					<Button
+						type='button'
+						onClick={handlePrint}
+						disabled={printState === 'printing' || !canEdit}
+						title='Imprimir (Ctrl+P)'
+					>
+						<Printer />
+						<span className='hidden sm:inline'>{printState === 'printing' ? 'Imprimiendo...' : 'Imprimir'}</span>
+					</Button>
 
-				<Button
-					type='button'
-					variant='outline'
-					onClick={() => setSaveModalOpen(true)}
-					disabled={!canEdit}
-				>
-					<span className='hidden sm:inline'>
-						{isUpdating ? 'Actualizar plantilla' : isAdmin ? 'Guardar plantilla' : 'Solicitar plantilla'}
-					</span>
+					<Button
+						type='button'
+						variant='outline'
+						onClick={() => setSaveModalOpen(true)}
+						disabled={!canEdit}
+					>
+						<span className='hidden sm:inline'>
+							{isUpdating ? 'Actualizar plantilla' : isAdmin ? 'Guardar plantilla' : 'Solicitar plantilla'}
+						</span>
 
-					<span className='sm:hidden'>{isUpdating ? 'Actualizar' : isAdmin ? 'Guardar' : 'Solicitar'}</span>
-				</Button>
+						<span className='sm:hidden'>{isUpdating ? 'Actualizar' : isAdmin ? 'Guardar' : 'Solicitar'}</span>
+					</Button>
+				</div>
 			</div>
 
 			{isSaveModalOpen && (
