@@ -119,6 +119,7 @@ export function PropertiesPanel() {
 					icon={<FileText className='size-3.5' />}
 				>
 					<TextAreaField
+						key={element.id}
 						ref={contentRef}
 						label='Contenido'
 						value={element.content}

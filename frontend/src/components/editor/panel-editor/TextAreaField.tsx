@@ -26,6 +26,8 @@ export function TextAreaField({
 	ref,
 }: TextAreaFieldProps) {
 	const [inputValue, setInputValue] = useState(value);
+	const latestInputValue = useRef(value);
+	const onChangeRef = useRef(onChange);
 	const isEditing = useRef(false);
 
 	// Último valor que realmente fue aceptado/guardado.
@@ -38,12 +40,17 @@ export function TextAreaField({
 	const debounceTimer = useRef<number | null>(null);
 
 	useEffect(() => {
+		onChangeRef.current = onChange;
+	}, [onChange]);
+
+	useEffect(() => {
 		// El valor cambió externamente.
 		if (value === lastCommittedValue.current) {
 			return;
 		}
 
 		setInputValue(value);
+		latestInputValue.current = value;
 		lastCommittedValue.current = value;
 		previousValue.current = value;
 	}, [value]);
@@ -59,11 +66,12 @@ export function TextAreaField({
 
 		lastCommittedValue.current = nextValue;
 		previousValue.current = nextValue;
-		onChange(nextValue);
+		onChangeRef.current(nextValue);
 	};
 
 	const handleChange = (nextValue: string) => {
 		setInputValue(nextValue);
+		latestInputValue.current = nextValue;
 
 		if (nextValue.trim()) {
 			if (!isEditing.current) {
@@ -94,6 +102,7 @@ export function TextAreaField({
 
 		if (!inputValue.trim()) {
 			setInputValue(previousValue.current);
+			latestInputValue.current = previousValue.current;
 		} else {
 			commitValue(inputValue);
 		}
@@ -108,9 +117,16 @@ export function TextAreaField({
 		return () => {
 			if (debounceTimer.current !== null) {
 				window.clearTimeout(debounceTimer.current);
+				debounceTimer.current = null;
 			}
 
 			if (isEditing.current) {
+				const pendingValue = latestInputValue.current;
+				if (pendingValue.trim() && pendingValue !== lastCommittedValue.current) {
+					lastCommittedValue.current = pendingValue;
+					previousValue.current = pendingValue;
+					onChangeRef.current(pendingValue);
+				}
 				isEditing.current = false;
 				commitHistoryTransaction();
 			}
