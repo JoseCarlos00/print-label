@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type Ref } from 'react';
 import { Field } from './Field';
 import { beginHistoryTransaction, commitHistoryTransaction } from '@/store/history';
 
@@ -28,6 +28,7 @@ export function TextAreaField({
 	const [inputValue, setInputValue] = useState(value);
 	const latestInputValue = useRef(value);
 	const onChangeRef = useRef(onChange);
+	const pointerType = useRef('');
 	const isEditing = useRef(false);
 
 	// Último valor que realmente fue aceptado/guardado.
@@ -94,6 +95,15 @@ export function TextAreaField({
 		previousValue.current = lastCommittedValue.current;
 	};
 
+	const handleClick = (event: MouseEvent<HTMLTextAreaElement>) => {
+		const shouldSelectAll = pointerType.current === 'mouse';
+		pointerType.current = '';
+
+		if (shouldSelectAll) {
+			event.currentTarget.select();
+		}
+	};
+
 	const handleBlur = () => {
 		if (debounceTimer.current !== null) {
 			window.clearTimeout(debounceTimer.current);
@@ -145,7 +155,10 @@ export function TextAreaField({
 				maxLength={maxLength}
 				disabled={disabled}
 				onChange={(e) => handleChange(e.target.value)}
-				onClick={(e) => e.currentTarget.select()}
+				onPointerDown={(e) => {
+					pointerType.current = e.pointerType;
+				}}
+				onClick={handleClick}
 				onFocus={handleFocus}
 				onBlur={handleBlur}
 				className='mt-1 w-full rounded-md border border-app-border bg-app-surface p-1 text-app-text'
